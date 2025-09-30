@@ -73,7 +73,7 @@ ifeq ("$(SPIRE_DEV)", "true")
 endif
 
 init-spire-dev: ##@init Initialize Spire for development
-	git -C ~/server/spire pull 2> /dev/null || git clone https://github.com/akkadius/spire ~/server/spire
+	git -C ~/server/spire pull 2> /dev/null || git clone https://gitlab.com/TheGrandLibrary/akkadius/spire.git ~/server/spire
 	cd ~/server/spire && cp .env.dev .env
 	cd ~/server/spire && go get
 	cd ~/server/spire/frontend && npm install
@@ -107,13 +107,12 @@ init-directories: ##@init Bootstrap directories
 
 init-peq-database: ##@init Sources fresh PEQ database (Warning: Will over-write existing)
 	@./assets/scripts/banner.pl "Bootstrapping PEQ Database"
-	curl http://db.projecteq.net/api/v1/dump/latest -o /tmp/db.zip
+	curl http://kunark.fvproject.com/db_dump/latest.zip -o /tmp/db.zip
 	unzip -o /tmp/db.zip -d /tmp/db/
-	cd /tmp/db/peq-dump/ && mysql -u$(shell ~/assets/scripts/init/get-config-var.sh '.server.database.username') \
+	cat /tmp/db/var/www/html/db_dump/*.sql | mysql -u$(shell ~/assets/scripts/init/get-config-var.sh '.server.database.username') \
 		-p$(shell ~/assets/scripts/init/get-config-var.sh '.server.database.password') \
 		-h $(shell ~/assets/scripts/init/get-config-var.sh '.server.database.host') \
-		$(shell ~/assets/scripts/init/get-config-var.sh '.server.database.db') \
-		< ./create_all_tables.sql
+		$(shell ~/assets/scripts/init/get-config-var.sh '.server.database.db')
 	rm -rf /tmp/db/
 	cd ~/server && ./bin/world database:updates
 
@@ -150,7 +149,7 @@ init-eqemu-admin-assets: ##@init Initializes EQEmu Admin Assets
 		echo "spire assets are initialized"; \
 	else \
 		echo "spire assets are not initialized"; \
-		curl -L https://github.com/Akkadius/eq-asset-preview/releases/latest/download/build.zip -o /tmp/build.zip; \
+		curl -L https://gitlab.com/api/v4/projects/74827879/packages/generic/eq-asset-preview/v1.0.2/build.zip -o /tmp/build.zip; \
 		mkdir -p ~/.cache/spire; \
 		mkdir -p ~/.cache/spire/assets; \
 		unzip -o /tmp/build.zip -d ~/.cache/spire/assets; \
@@ -159,7 +158,7 @@ init-eqemu-admin-assets: ##@init Initializes EQEmu Admin Assets
 init-eqemu-admin: ##@init Initializes EQEmu Admin
 	rm -f ~/server/bin/eqemu-admin-*
 	rm -f ~/server/bin/spire-*
-	wget --progress=bar:force:noscroll --quiet https://github.com/akkadius/spire/releases/latest/download/spire-linux-amd64.zip -O /tmp/spire.zip
+	wget --progress=bar:force:noscroll --quiet https://gitlab.com/api/v4/projects/74828966/packages/generic/spire/v4.23.3/spire-linux-amd64.zip -O /tmp/spire.zip
 	unzip -o /tmp/spire.zip -d ~/server/bin
 	mv ~/server/bin/spire-linux-amd64 ~/server/bin/spire
 	chmod +x ~/server/bin/spire
@@ -232,7 +231,7 @@ pull-maps: ##@assets Pulls maps
 		echo "maps is initialized"; \
 	else \
 		echo "maps is not initialized"; \
-		cd server && wget --progress=bar:force:noscroll https://github.com/Akkadius/eqemu-maps/releases/latest/download/maps.zip -O /tmp/maps.zip && unzip -o /tmp/maps.zip -d ~/server/maps && rm /tmp/maps.zip || true; \
+		cd server && wget --progress=bar:force:noscroll https://gitlab.com/api/v4/projects/74827911/packages/generic/eqemu-maps/v1.0.1/maps.zip -O /tmp/maps.zip && unzip -o /tmp/maps.zip -d ~/server/maps && rm /tmp/maps.zip || true; \
 	fi
 
 pull-eqemu-code: ##@assets Pulls eqemu code
@@ -241,11 +240,11 @@ pull-eqemu-code: ##@assets Pulls eqemu code
 
 pull-peq-quests: ##@assets Pulls ProjectEQ quests
 	@./assets/scripts/banner.pl "Pulling Latest ProjectEQ Quests"
-	cd ~/server && git -C ./quests pull 2> /dev/null || git clone https://github.com/ProjectEQ/projecteqquests.git quests
+	cd ~/server && git -C ./quests pull 2> /dev/null || git clone -b master-server-update https://github.com/Gates-Of-Time/FVProject-Quests.git quests
 
 pull-docker-config: ##@assets Pulls default eqemu_config.json
 	@./assets/scripts/banner.pl "Bootstrapping default [eqemu_config.json]"
-	cd ~/server && wget --progress=bar:force:noscroll --no-cache --no-check-certificate --no-cookies https://raw.githubusercontent.com/Akkadius/eqemu-install-v2/master/eqemu_config_docker.json -O eqemu_config.json
+	cd ~/server && wget --progress=bar:force:noscroll --no-cache --no-check-certificate --no-cookies https://gitlab.com/TheGrandLibrary/akkadius/eqemu-install-v2/-/raw/master/eqemu_config_docker.json?ref_type=heads -O eqemu_config.json
 
 #----------------------
 # mgmt
