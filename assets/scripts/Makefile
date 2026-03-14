@@ -105,15 +105,27 @@ init-directories: ##@init Bootstrap directories
 	mkdir -p ~/server/shared
 	mkdir -p ~/server/assets
 
-init-peq-database: ##@init Sources fresh PEQ database (Warning: Will over-write existing)
-	@./assets/scripts/banner.pl "Bootstrapping PEQ Database"
-	curl http://kunark.fvproject.com/db_dump/latest.zip -o /tmp/db.zip
-	unzip -o /tmp/db.zip -d /tmp/db/
-	cat /tmp/db/var/www/html/db_dump/*.sql | mysql -u$(shell ~/assets/scripts/init/get-config-var.sh '.server.database.username') \
+init-peq-database: ##@init Sources fresh FVP database (Warning: Will over-write existing)
+	@./assets/scripts/banner.pl "Bootstrapping FVP Database"
+	gzip -dc /home/eqemu/assets/db/fvproject.sql.gz | mysql -u$(shell ~/assets/scripts/init/get-config-var.sh '.server.database.username') \
 		-p$(shell ~/assets/scripts/init/get-config-var.sh '.server.database.password') \
 		-h $(shell ~/assets/scripts/init/get-config-var.sh '.server.database.host') \
 		$(shell ~/assets/scripts/init/get-config-var.sh '.server.database.db')
-	rm -rf /tmp/db/
+	mysql -u$(shell ~/assets/scripts/init/get-config-var.sh '.server.database.username') \
+		-p$(shell ~/assets/scripts/init/get-config-var.sh '.server.database.password') \
+		-h $(shell ~/assets/scripts/init/get-config-var.sh '.server.database.host') \
+		$(shell ~/assets/scripts/init/get-config-var.sh '.server.database.db') \
+		< 2022_09_25_task_concat_matchlists_9208.sql
+	mysql -u$(shell ~/assets/scripts/init/get-config-var.sh '.server.database.username') \
+		-p$(shell ~/assets/scripts/init/get-config-var.sh '.server.database.password') \
+		-h $(shell ~/assets/scripts/init/get-config-var.sh '.server.database.host') \
+		$(shell ~/assets/scripts/init/get-config-var.sh '.server.database.db') \
+		< 2025_01_09_01_qs_to_player_event_convert.sql
+	mysql -u$(shell ~/assets/scripts/init/get-config-var.sh '.server.database.username') \
+		-p$(shell ~/assets/scripts/init/get-config-var.sh '.server.database.password') \
+		-h $(shell ~/assets/scripts/init/get-config-var.sh '.server.database.host') \
+		$(shell ~/assets/scripts/init/get-config-var.sh '.server.database.db') \
+		< 2025_01_09_02_drop_qs_tables.sql
 	cd ~/server && ./bin/world database:updates
 
 init-loginserver: ##@init Initializes Loginserver

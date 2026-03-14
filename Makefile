@@ -333,6 +333,9 @@ backup-dropbox-all: ##@backup Backup all assets to Dropbox
 	make backup-dropbox-quests
 	make backup-dropbox-deployment
 
+backup-dropbox-export: ##@backup Database backup upload to Dropbox
+	$(DOCKER) exec backup-cron ./backup/backup-export.sh
+
 #----------------------
 # show
 #----------------------
